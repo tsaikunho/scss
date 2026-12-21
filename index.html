@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCSS 完整教學課程</title>
+<meta name="claude:search" content="SCSS Sass 完整繁體中文教學講義，涵蓋變數、插值、巢狀、模組 @use @forward、混合器 mixin、函數、繼承 @extend、流程控制、內建模組 sass:color sass:math 等所有功能，含 SCSS 與 CSS 對照程式碼範例，適合初學者至進階學習者。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body>
+<div class="overlay" id="ov" onclick="closeSb()"></div>
+
+<nav class="sidebar" id="sb">
+<div class="sb-head">
+  <div class="sb-logo" onclick="goTo(1)">🎨 <span>SCSS 教學</span></div>
+  <div class="sb-sub">Dart Sass 2.2.0 · 官方文件精編</div>
+</div>
+<div class="search-wrap"><input type="text" id="si" placeholder="搜尋章節…" oninput="filterNav(this.value)"></div>
+<div class="prog-bar"><div class="prog-fill" id="pf"></div></div>
+
+<div class="nav-sec">
+<div class="nav-sec-title">入門</div>
+<div class="nav-item active" id="n1" onclick="goTo(1)" data-k="認識scss sass介紹安裝"><span class="nav-num">01</span>認識 SCSS</div>
+<div class="nav-item" id="n2" onclick="goTo(2)" data-k="語法基礎巢狀nesting註解comments"><span class="nav-num">02</span>語法基礎</div>
+</div>
+<div class="nav-sec">
+<div class="nav-sec-title">核心功能</div>
+<div class="nav-item" id="n3" onclick="goTo(3)" data-k="變數variables scope !default"><span class="nav-num">03</span>變數 Variables</div>
+<div class="nav-item" id="n4" onclick="goTo(4)" data-k="插值interpolation #{}"><span class="nav-num">04</span>插值 Interpolation</div>
+<div class="nav-item" id="n5" onclick="goTo(5)" data-k="樣式規則nesting parent & placeholder %"><span class="nav-num">05</span>樣式規則</div>
+</div>
+<div class="nav-sec">
+<div class="nav-sec-title">模組系統</div>
+<div class="nav-item" id="n6" onclick="goTo(6)" data-k="@use模組module namespace"><span class="nav-num">06</span>@use 模組</div>
+<div class="nav-item" id="n7" onclick="goTo(7)" data-k="@forward轉發show hide prefix"><span class="nav-num">07</span>@forward 轉發</div>
+</div>
+<div class="nav-sec">
+<div class="nav-sec-title">重用機制</div>
+<div class="nav-item" id="n8" onclick="goTo(8)" data-k="mixin混合器@include @content"><span class="nav-num">08</span>Mixin 混合器</div>
+<div class="nav-item" id="n9" onclick="goTo(9)" data-k="function函數@return自訂"><span class="nav-num">09</span>Function 函數</div>
+<div class="nav-item" id="n10" onclick="goTo(10)" data-k="@extend繼承placeholder"><span class="nav-num">10</span>@extend 繼承</div>
+</div>
+<div class="nav-sec">
+<div class="nav-sec-title">進階功能</div>
+<div class="nav-item" id="n11" onclick="goTo(11)" data-k="流程控制@if @each @for @while"><span class="nav-num">11</span>流程控制</div>
+<div class="nav-item" id="n12" onclick="goTo(12)" data-k="運算符operators math string boolean"><span class="nav-num">12</span>運算符</div>
+<div class="nav-item" id="n13" onclick="goTo(13)" data-k="內建模組sass:color sass:math sass:map sass:list sass:string"><span class="nav-num">13</span>內建模組</div>
+</div>
+<div class="nav-sec">
+<div class="nav-item" id="n14" onclick="goTo(14)" data-k="最佳實踐best practices 7-1 pattern"><span class="nav-num">14</span>最佳實踐</div>
+</div>
+</nav>
+
+<div class="so" id="so" onclick="soClick(event)">
+  <div class="sm">
+    <div class="si-wrap">
+      <span class="ico">🔍</span>
+      <input type="text" id="sq" placeholder="搜尋章節內容…" oninput="doSearch(this.value)" autocomplete="off" spellcheck="false">
+      <button class="cls" onclick="closeSearch()">✕</button>
+    </div>
+    <div class="sr-hint"><span id="sh"></span><span>按 <kbd style="background:#f2e6d8;border:1px solid #ddd0c0;padding:1px 5px;border-radius:3px;font-size:11px">Esc</kbd> 關閉</span></div>
+    <div class="sr" id="sr"><div class="sr-empty">輸入關鍵字以搜尋所有章節內容</div></div>
+  </div>
+</div>
+
+<div class="main">
+<div class="top-bar">
+  <button class="mbtn" onclick="toggleSb()">☰</button>
+  <span class="top-title" id="tt">SCSS 完整教學課程</span>
+  <span class="badge">Dart Sass 2.2.0</span>
+  <button class="search-btn" onclick="openSearch()">🔍 搜尋內容 <kbd>Ctrl K</kbd></button>
+</div>
+<div class="content">
+
+<!-- CH1 -->
+<div id="ch1" class="ch active">
+<div class="ch-head">
+  <div class="ch-num">第 01 章</div>
+  <div class="ch-title">認識 SCSS</div>
+  <div class="ch-desc">了解 Sass 是什麼、SCSS 與縮排語法的差異，以及如何在專案中安裝與使用。</div>
+</div>
+
+<h2>什麼是 Sass / SCSS？</h2>
+<p><strong>Sass</strong>（Syntactically Awesome Style Sheets）是 CSS 的預處理器，提供變數、巢狀、混合器、函數等功能，讓樣式表更易於維護與擴充。最終會編譯為標準 CSS 供瀏覽器使用。</p>
+<p>目前官方實作為 <strong>Dart Sass 2.2.0</strong>（2024 年最新穩定版），LibSass 與 Ruby Sass 均已停止維護。</p>
+
+<h2>兩種語法</h2>
+<p>Sass 提供兩種語法，功能完全相同，可互相載入：</p>
+<table>
+<tr><th>特性</th><th>SCSS（.scss）</th><th>縮排語法（.sass）</th></tr>
+<tr><td>括號</td><td>使用 <code>{ }</code></td><td>以縮排取代</td></tr>
+<tr><td>分號</td><td>使用 <code>;</code></td><td>換行即為分號</td></tr>
+<tr><td>與 CSS 相容</td><td>✅ 所有合法 CSS 也是合法 SCSS</td><td>❌ 語法不同</td></tr>
+<tr><td>推薦程度</td><td>⭐ 最廣泛使用</td><td>少數人偏好</td></tr>
+</table>
+
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span>推薦語法</div>
+  <pre><code class="language-scss">// SCSS 語法（.scss）
+$primary: #c6538c;
+
+.button {
+  background: $primary;
+  padding: 8px 16px;
+
+  &:hover {
+    background: darken($primary, 10%);
+  }
+}</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">縮排語法</span>.sass</div>
+  <pre><code class="language-scss">// 縮排語法（.sass）
+$primary: #c6538c
+
+.button
+  background: $primary
+  padding: 8px 16px
+
+  &:hover
+    background: darken($primary, 10%)</code></pre>
+</div>
+</div>
+
+<h2>安裝 Dart Sass</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-sh">終端機</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-bash"># npm（Node.js 專案推薦）
+npm install -D sass
+
+# 全域安裝
+npm install -g sass
+
+# macOS Homebrew
+brew install sass/sass/sass
+
+# 確認版本
+sass --version
+# → 2.2.0</code></pre>
+</div>
+
+<h2>編譯指令</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-sh">終端機</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-bash"># 單次編譯
+sass input.scss output.css
+
+# 監聽模式（儲存時自動重新編譯）
+sass --watch input.scss:output.css
+
+# 監聽整個目錄
+sass --watch scss/:css/
+
+# 壓縮輸出
+sass --style=compressed input.scss output.css</code></pre>
+</div>
+
+<h2>第一個 SCSS 範例</h2>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS 輸入</span></div>
+  <pre><code class="language-scss">$font-stack: Helvetica, sans-serif;
+$primary-color: #333;
+
+body {
+  font: 100% $font-stack;
+  color: $primary-color;
+}
+
+nav {
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li { display: inline-block; }
+
+  a {
+    display: block;
+    padding: 6px 12px;
+    text-decoration: none;
+  }
+}</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">CSS 輸出</span></div>
+  <pre><code class="language-css">body {
+  font: 100% Helvetica, sans-serif;
+  color: #333;
+}
+
+nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+nav li {
+  display: inline-block;
+}
+
+nav a {
+  display: block;
+  padding: 6px 12px;
+  text-decoration: none;
+}</code></pre>
+</div>
+</div>
+
+<div class="ch-nav">
+  <div></div>
+  <div class="ch-btn next" onclick="goTo(2)"><span class="arrow">→</span><div><span class="lbl">下一章</span><span class="ttl">語法基礎</span></div></div>
+</div>
+</div>
+
+<!-- CH2 -->
+<div id="ch2" class="ch">
+<div class="ch-head">
+  <div class="ch-num">第 02 章</div>
+  <div class="ch-title">語法基礎</div>
+  <div class="ch-desc">SCSS 的基本語法結構，包含樣式規則、巢狀、註解與特殊函數。</div>
+</div>
+
+<h2>樣式規則</h2>
+<p>SCSS 的樣式規則與 CSS 相同：選擇器後接宣告區塊。所有合法的 CSS 都是合法的 SCSS。</p>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}</code></pre>
+</div>
+
+<h2>巢狀（Nesting）</h2>
+<p>SCSS 允許將子選擇器寫在父選擇器內部，反映 HTML 的層次結構，減少重複書寫父選擇器。</p>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span></div>
+  <pre><code class="language-scss">.card {
+  background: white;
+  border-radius: 8px;
+
+  .card-header {
+    padding: 16px;
+    font-weight: bold;
+  }
+
+  .card-body {
+    padding: 16px;
+    color: #666;
+  }
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,.1);
+  }
+}</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">CSS 輸出</span></div>
+  <pre><code class="language-css">.card {
+  background: white;
+  border-radius: 8px;
+}
+
+.card .card-header {
+  padding: 16px;
+  font-weight: bold;
+}
+
+.card .card-body {
+  padding: 16px;
+  color: #666;
+}
+
+.card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,.1);
+}</code></pre>
+</div>
+</div>
+
+<div class="note warn">
+<div class="note-icon">⚠️</div>
+<div>避免巢狀超過 <strong>3 層</strong>。過深的巢狀會產生過於具體的 CSS 選擇器，降低可維護性，也增加瀏覽器解析負擔。</div>
+</div>
+
+<h2>屬性巢狀</h2>
+<p>具有相同命名空間前綴的 CSS 屬性可以巢狀書寫：</p>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span></div>
+  <pre><code class="language-scss">.box {
+  font: {
+    family: Arial, sans-serif;
+    size: 16px;
+    weight: bold;
+  }
+  border: {
+    top: 1px solid red;
+    bottom: 2px solid blue;
+  }
+}</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">CSS 輸出</span></div>
+  <pre><code class="language-css">.box {
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  font-weight: bold;
+  border-top: 1px solid red;
+  border-bottom: 2px solid blue;
+}</code></pre>
+</div>
+</div>
+
+<h2>註解</h2>
+<p>SCSS 支援兩種註解方式：</p>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">// 單行靜默註解：不會出現在 CSS 輸出中
+
+/* 多行響亮註解：會保留在 CSS 輸出中 */
+
+/*!
+  強制保留的版權宣告
+  即使使用 --style=compressed 也不會被移除
+*/
+
+$primary: #c6538c; // 品牌主色</code></pre>
+</div>
+
+<h2>SassScript</h2>
+<p>在屬性值的位置，SCSS 支援 SassScript 運算式，包含變數、算術運算、函數呼叫等：</p>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">$base: 16px;
+
+.element {
+  font-size: $base;          // 變數
+  width: $base * 20;         // 算術
+  margin: $base / 2;         // 除法（需用 math.div）
+  line-height: 1.5 * $base;  // 乘法
+}</code></pre>
+</div>
+
+<div class="note info">
+<div class="note-icon">ℹ️</div>
+<div>在 Dart Sass 中，<code>/</code> 作為除法已被棄用，請改用 <code>math.div($a, $b)</code>（需 <code>@use 'sass:math'</code>）。</div>
+</div>
+
+<div class="ch-nav">
+  <div class="ch-btn" onclick="goTo(1)"><span class="arrow">←</span><div><span class="lbl">上一章</span><span class="ttl">認識 SCSS</span></div></div>
+  <div class="ch-btn next" onclick="goTo(3)"><span class="arrow">→</span><div><span class="lbl">下一章</span><span class="ttl">變數 Variables</span></div></div>
+</div>
+</div>
+
+<!-- CH3 -->
+<div id="ch3" class="ch">
+<div class="ch-head">
+  <div class="ch-num">第 03 章</div>
+  <div class="ch-title">變數 Variables</div>
+  <div class="ch-desc">使用 $ 宣告變數，管理設計系統中的顏色、字體、間距等重複使用的值。</div>
+</div>
+
+<h2>基本宣告</h2>
+<p>變數以 <code>$</code> 開頭，可在任何位置宣告（不限於選擇器內）：</p>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span></div>
+  <pre><code class="language-scss">$base-color: #c6538c;
+$border-dark: rgba($base-color, 0.88);
+
+.alert {
+  border: 1px solid $border-dark;
+}
+
+.button {
+  background: $base-color;
+  color: white;
+}</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">CSS 輸出</span></div>
+  <pre><code class="language-css">.alert {
+  border: 1px solid rgba(198, 83, 140, 0.88);
+}
+
+.button {
+  background: #c6538c;
+  color: white;
+}</code></pre>
+</div>
+</div>
+
+<div class="note info">
+<div class="note-icon">ℹ️</div>
+<div>Sass 變數會在編譯時消除，不會出現在 CSS 輸出中。<strong>連字號</strong>（<code>-</code>）與<strong>底線</strong>（<code>_</code>）視為相同，<code>$font-size</code> 與 <code>$font_size</code> 是同一個變數。</div>
+</div>
+
+<h2>變數 vs CSS 自訂屬性</h2>
+<table>
+<tr><th>特性</th><th>Sass 變數（$var）</th><th>CSS 自訂屬性（--var）</th></tr>
+<tr><td>存在時機</td><td>僅編譯時，輸出不含變數名</td><td>保留在 CSS 輸出中</td></tr>
+<tr><td>每元素不同值</td><td>❌ 一個值</td><td>✅ 可繼承/覆寫</td></tr>
+<tr><td>JavaScript 存取</td><td>❌</td><td>✅ getPropertyValue</td></tr>
+<tr><td>瀏覽器 DevTools</td><td>❌ 看不到</td><td>✅ 可查看</td></tr>
+</table>
+
+<h2>作用域（Scope）</h2>
+<p>在頂層宣告的變數為<strong>全域</strong>；在區塊（<code>{ }</code>）內宣告的為<strong>區域</strong>，不影響外部：</p>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">$global: "全域";   // 全域變數
+
+.selector {
+  $local: "區域";  // 區域變數，僅在此區塊有效
+  content: $global; // ✅ 可存取全域
+  content: $local;  // ✅ 可存取區域
+}
+
+.other {
+  content: $global; // ✅
+  // content: $local; ❌ 錯誤：區域變數不可見
+}</code></pre>
+</div>
+
+<h2>!default 旗標</h2>
+<p><code>!default</code> 只在變數<strong>未定義</strong>或值為 <code>null</code> 時才賦值，常用於可設定的函式庫：</p>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">// _library.scss
+$border-radius: 0.25rem !default;
+$primary: #3498db !default;
+
+.btn {
+  border-radius: $border-radius;
+  background: $primary;
+}
+
+// main.scss — 覆寫預設值
+@use 'library' with (
+  $border-radius: 0.1rem,
+  $primary: #c6538c
+);</code></pre>
+</div>
+
+<h2>!global 旗標</h2>
+<p>在區塊內用 <code>!global</code> 強制寫入全域作用域（需先在頂層宣告過）：</p>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">$theme: "light"; // 必須先在頂層宣告
+
+@mixin set-dark {
+  $theme: "dark" !global; // 修改全域變數
+}
+
+@include set-dark;
+
+body::after {
+  content: $theme; // → "dark"
+}</code></pre>
+</div>
+
+<h2>流程控制作用域</h2>
+<p><code>@if</code>、<code>@each</code>、<code>@for</code>、<code>@while</code> 內的變數賦值<strong>不會建立新的遮蔽</strong>，直接修改外層變數：</p>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">$dark-theme: true;
+$primary: #f8bbd0;  // 先宣告
+
+@if $dark-theme {
+  $primary: #880e4f; // 修改外層 $primary
+}
+
+.button {
+  background: $primary; // → #880e4f
+}</code></pre>
+</div>
+
+<div class="note warn">
+<div class="note-icon">⚠️</div>
+<div>若變數<strong>首次宣告</strong>在流程控制區塊內，則該變數在區塊外<strong>不可見</strong>。需要在區塊外使用的變數，請在區塊前宣告（可設為 <code>null</code>）。</div>
+</div>
+
+<div class="ch-nav">
+  <div class="ch-btn" onclick="goTo(2)"><span class="arrow">←</span><div><span class="lbl">上一章</span><span class="ttl">語法基礎</span></div></div>
+  <div class="ch-btn next" onclick="goTo(4)"><span class="arrow">→</span><div><span class="lbl">下一章</span><span class="ttl">插值 Interpolation</span></div></div>
+</div>
+</div>
+
+<!-- CH4 -->
+<div id="ch4" class="ch">
+<div class="ch-head">
+  <div class="ch-num">第 04 章</div>
+  <div class="ch-title">插值 Interpolation</div>
+  <div class="ch-desc">使用 #{} 語法將表達式的值嵌入 CSS 文字中，動態生成選擇器、屬性名稱等。</div>
+</div>
+
+<h2>基本語法</h2>
+<p>用 <code>#{表達式}</code> 將 SassScript 值插入 CSS 的任何文字位置：</p>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span></div>
+  <pre><code class="language-scss">@mixin icon($name, $pos, $side) {
+  .icon-#{$name} {
+    background: url("/icons/#{$name}.svg");
+    #{$pos}: 0;
+    #{$side}: 0;
+  }
+}
+
+@include icon("mail", top, left);
+@include icon("user", bottom, right);</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">CSS 輸出</span></div>
+  <pre><code class="language-css">.icon-mail {
+  background: url("/icons/mail.svg");
+  top: 0;
+  left: 0;
+}
+
+.icon-user {
+  background: url("/icons/user.svg");
+  bottom: 0;
+  right: 0;
+}</code></pre>
+</div>
+</div>
+
+<h2>可使用插值的位置</h2>
+<ul>
+<li>選擇器（<code>.icon-#{$name}</code>）</li>
+<li>屬性名稱（<code>#{$prop}: 0</code>）</li>
+<li>自訂屬性值（<code>--color: #{$value}</code>）</li>
+<li>CSS @規則（<code>@keyframes #{$name}</code>）</li>
+<li>字串內容（引號內外均可）</li>
+<li>響亮註解（<code>/* ... #{$version} ... */</code>）</li>
+</ul>
+
+<h2>在字串中使用</h2>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span></div>
+  <pre><code class="language-scss">$name: "Claude";
+$size: 3;
+
+.element {
+  content: "Hello, #{$name}!";
+  font-size: #{$size}rem;
+
+  // 動態 @keyframes
+  $anim: slide-#{unique-id()};
+  animation: $anim 1s ease;
+
+  @keyframes #{$anim} {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+}</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">CSS 輸出</span></div>
+  <pre><code class="language-css">.element {
+  content: "Hello, Claude!";
+  font-size: 3rem;
+  animation: slide-u8c6p2 1s ease;
+}
+
+@keyframes slide-u8c6p2 {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}</code></pre>
+</div>
+</div>
+
+<div class="note danger">
+<div class="note-icon">🚫</div>
+<div><strong>避免對數字使用插值。</strong><code>#{$width}px</code> 的結果是無單位的字串，無法再進行運算。應改寫為 <code>$width * 1px</code> 或從一開始就宣告含單位的變數。</div>
+</div>
+
+<div class="note tip">
+<div class="note-icon">💡</div>
+<div>在屬性值中使用變數，直接寫 <code>color: $accent</code> 即可，<strong>不需要</strong>用插值 <code>color: #{$accent}</code>。插值主要用於需要動態生成 CSS <em>識別名</em>（選擇器、屬性名、@規則名）的情況。</div>
+</div>
+
+<h2>引號字串插值</h2>
+<p>被插值的帶引號字串，引號會被去除：</p>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">$selector: ".card:hover";
+
+// 在選擇器中使用帶引號的字串
+#{$selector} {
+  background: lighten(#c6538c, 10%);
+}
+// 輸出： .card:hover { background: ... }
+
+// 若要去除引號，也可用 string.unquote()
+@use 'sass:string';
+$s: string.unquote(".card");  // 更明確的寫法</code></pre>
+</div>
+
+<div class="ch-nav">
+  <div class="ch-btn" onclick="goTo(3)"><span class="arrow">←</span><div><span class="lbl">上一章</span><span class="ttl">變數 Variables</span></div></div>
+  <div class="ch-btn next" onclick="goTo(5)"><span class="arrow">→</span><div><span class="lbl">下一章</span><span class="ttl">樣式規則</span></div></div>
+</div>
+</div>
+
+<!-- CH5 -->
+<div id="ch5" class="ch">
+<div class="ch-head">
+  <div class="ch-num">第 05 章</div>
+  <div class="ch-title">樣式規則</div>
+  <div class="ch-desc">巢狀規則、父選擇器 &、佔位符選擇器 % 等進階樣式規則技巧。</div>
+</div>
+
+<h2>父選擇器 &</h2>
+<p><code>&</code> 在巢狀規則中代表外層選擇器，用於偽類、偽元素、修飾符類別等：</p>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span></div>
+  <pre><code class="language-scss">.button {
+  color: white;
+  background: #3498db;
+
+  // 偽類
+  &:hover { background: #2980b9; }
+  &:active { transform: scale(0.98); }
+  &:disabled { opacity: 0.5; cursor: default; }
+
+  // BEM 修飾符
+  &--primary { background: #c6538c; }
+  &--large { padding: 12px 24px; font-size: 18px; }
+
+  // 在父元素上加類別（上下文）
+  .dark-theme & { color: #111; }
+}</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">CSS 輸出</span></div>
+  <pre><code class="language-css">.button { color: white; background: #3498db; }
+.button:hover { background: #2980b9; }
+.button:active { transform: scale(0.98); }
+.button:disabled { opacity: 0.5; cursor: default; }
+.button--primary { background: #c6538c; }
+.button--large { padding: 12px 24px; font-size: 18px; }
+.dark-theme .button { color: #111; }</code></pre>
+</div>
+</div>
+
+<h2>& 與插值</h2>
+<p>結合插值可動態生成類別名稱：</p>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span></div>
+  <pre><code class="language-scss">$sizes: sm, md, lg;
+
+.text {
+  @each $s in $sizes {
+    &-#{$s} {
+      font-size: map-get((
+        sm: 12px, md: 16px, lg: 20px
+      ), $s);
+    }
+  }
+}</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">CSS 輸出</span></div>
+  <pre><code class="language-css">.text-sm { font-size: 12px; }
+.text-md { font-size: 16px; }
+.text-lg { font-size: 20px; }</code></pre>
+</div>
+</div>
+
+<h2>佔位符選擇器 %</h2>
+<p>以 <code>%</code> 開頭的選擇器（佔位符）本身<strong>不會輸出到 CSS</strong>，只有被 <code>@extend</code> 使用時才會出現：</p>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span></div>
+  <pre><code class="language-scss">// 定義佔位符（不輸出）
+%flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+%card-base {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.1);
+}
+
+// 使用 @extend 繼承
+.hero { @extend %flex-center; min-height: 400px; }
+.modal { @extend %flex-center; @extend %card-base; }</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">CSS 輸出</span></div>
+  <pre><code class="language-css">.hero, .modal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.1);
+}
+
+.hero { min-height: 400px; }</code></pre>
+</div>
+</div>
+
+<h2>多重選擇器</h2>
+<p>用逗號分隔選擇器，巢狀時 SCSS 會自動組合：</p>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span></div>
+  <pre><code class="language-scss">.alert, .warning, .error {
+  padding: 12px 16px;
+  border-radius: 4px;
+  font-weight: 500;
+
+  &-title {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+}</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">CSS 輸出</span></div>
+  <pre><code class="language-css">.alert, .warning, .error {
+  padding: 12px 16px;
+  border-radius: 4px;
+  font-weight: 500;
+}
+.alert-title,
+.warning-title,
+.error-title {
+  font-size: 18px;
+  margin-bottom: 8px;
+}</code></pre>
+</div>
+</div>
+
+<div class="ch-nav">
+  <div class="ch-btn" onclick="goTo(4)"><span class="arrow">←</span><div><span class="lbl">上一章</span><span class="ttl">插值 Interpolation</span></div></div>
+  <div class="ch-btn next" onclick="goTo(6)"><span class="arrow">→</span><div><span class="lbl">下一章</span><span class="ttl">@use 模組</span></div></div>
+</div>
+</div>
+
+<!-- CH6 -->
+<div id="ch6" class="ch">
+<div class="ch-head">
+  <div class="ch-num">第 06 章</div>
+  <div class="ch-title">@use 模組系統</div>
+  <div class="ch-desc">現代 Sass 的模組載入方式，取代舊的 @import，支援命名空間、私有成員與設定。</div>
+</div>
+
+<div class="note dart">
+<div class="note-icon">🎯</div>
+<div><strong>Dart Sass 1.23.0+</strong>。<code>@import</code> 已於 Dart Sass 3.0 移除，所有新專案應改用 <code>@use</code>。</div>
+</div>
+
+<h2>基本用法</h2>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span></div>
+  <pre><code class="language-scss">// _variables.scss
+$primary: #c6538c;
+$spacing: 8px;
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// main.scss
+@use 'variables';     // 命名空間為 "variables"
+@use 'sass:math';     // 內建模組
+
+.button {
+  color: variables.$primary;             // 存取變數
+  padding: variables.$spacing * 2;       // 使用運算
+  width: math.div(100%, 3);             // 內建函數
+  @include variables.flex-center;        // 使用 mixin
+}</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">CSS 輸出</span></div>
+  <pre><code class="language-css">.button {
+  color: #c6538c;
+  padding: 16px;
+  width: 33.3333333333%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}</code></pre>
+</div>
+</div>
+
+<h2>自訂命名空間</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">// 自訂命名空間
+@use 'variables' as v;
+@use 'sass:color' as c;
+@use 'sass:math' as m;
+
+.card {
+  color: v.$primary;
+  background: c.adjust(v.$primary, $lightness: 40%);
+  width: m.div(100%, 4);
+}
+
+// 取消命名空間（謹慎使用，僅限自己的檔案）
+@use 'variables' as *;
+
+.btn {
+  color: $primary;  // 直接存取，無需前綴
+}</code></pre>
+</div>
+
+<h2>私有成員</h2>
+<p>以 <code>-</code> 或 <code>_</code> 開頭的成員為私有，不能被其他模組存取：</p>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">// _helpers.scss
+$-base-size: 16px;   // 私有變數
+$public-gap: 24px;   // 公開變數
+
+@mixin -reset {      // 私有 mixin
+  margin: 0;
+  padding: 0;
+}
+
+@mixin card {        // 公開 mixin
+  @include -reset;   // 內部可使用私有成員
+  padding: $-base-size;
+}
+
+// main.scss
+@use 'helpers';
+// helpers.$-base-size  ❌ 錯誤：無法存取私有成員
+// helpers.$public-gap  ✅
+</code></pre>
+</div>
+
+<h2>設定模組（with）</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">// _theme.scss
+$border-radius: 0.25rem !default;
+$primary: #3498db !default;
+$font-size: 16px !default;
+
+// main.scss
+@use 'theme' with (
+  $border-radius: 0.5rem,
+  $primary: #c6538c
+  // $font-size 使用預設值 16px
+);
+
+.btn {
+  border-radius: theme.$border-radius;  // 0.5rem
+  background: theme.$primary;           // #c6538c
+  font-size: theme.$font-size;          // 16px
+}</code></pre>
+</div>
+
+<h2>與 @import 的差異</h2>
+<table>
+<tr><th>特性</th><th>@use（新）</th><th>@import（已廢棄）</th></tr>
+<tr><td>命名空間</td><td>✅ 自動命名空間</td><td>❌ 全域污染</td></tr>
+<tr><td>重複載入</td><td>✅ 只載入一次</td><td>❌ 每次都載入</td></tr>
+<tr><td>私有成員</td><td>✅ 支援</td><td>❌ 不支援</td></tr>
+<tr><td>設定</td><td>✅ with()</td><td>❌ 需要 !global</td></tr>
+<tr><td>位置限制</td><td>必須在頂層，不可巢狀</td><td>較寬鬆</td></tr>
+</table>
+
+<div class="ch-nav">
+  <div class="ch-btn" onclick="goTo(5)"><span class="arrow">←</span><div><span class="lbl">上一章</span><span class="ttl">樣式規則</span></div></div>
+  <div class="ch-btn next" onclick="goTo(7)"><span class="arrow">→</span><div><span class="lbl">下一章</span><span class="ttl">@forward 轉發</span></div></div>
+</div>
+</div>
+
+<!-- CH7 -->
+<div id="ch7" class="ch">
+<div class="ch-head">
+  <div class="ch-num">第 07 章</div>
+  <div class="ch-title">@forward 轉發</div>
+  <div class="ch-desc">將模組的成員轉發給其他模組使用，建立統一的匯入入口點。</div>
+</div>
+
+<h2>基本用法</h2>
+<p><code>@forward</code> 讓你載入一個模組並將其成員<strong>轉發</strong>出去，讓使用者可以透過你的模組存取它們：</p>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">// _index.scss（入口檔案）
+@forward 'variables';
+@forward 'mixins';
+@forward 'functions';
+
+// 使用者只需載入入口
+// user.scss
+@use 'design-system';  // 載入 _index.scss
+
+.button {
+  color: design-system.$primary;         // 來自 variables
+  @include design-system.flex-center;    // 來自 mixins
+}</code></pre>
+</div>
+
+<h2>show 與 hide</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">// 只轉發指定成員
+@forward 'colors' show $primary, $secondary, mix-colors;
+
+// 隱藏某些成員，其餘全部轉發
+@forward 'utils' hide reset, debug-layout;
+
+// 實際應用：只公開穩定的 API
+@forward 'internal' hide $_private-mixin, $_debug;</code></pre>
+</div>
+
+<h2>加前綴（prefix）</h2>
+<p>用 <code>as</code> 為轉發的成員加上前綴，避免命名衝突：</p>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span></div>
+  <pre><code class="language-scss">// _index.scss
+@forward 'button' as btn-*;
+@forward 'card' as card-*;
+
+// user.scss
+@use 'design-system' as ds;
+
+.element {
+  @include ds.btn-base;
+  @include ds.card-shadow;
+  color: ds.$btn-primary;
+  background: ds.$card-bg;
+}</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">原始模組</span></div>
+  <pre><code class="language-scss">// _button.scss
+$primary: #c6538c;
+@mixin base { ... }
+
+// _card.scss
+$bg: white;
+@mixin shadow { ... }
+
+// 加上前綴後變成：
+// $btn-primary, btn-base
+// $card-bg, card-shadow</code></pre>
+</div>
+</div>
+
+<h2>設定轉發模組</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">// _index.scss
+@forward 'theme' with (
+  $border-radius: 0.5rem,
+  $primary: #c6538c
+);
+
+// 使用者可繼續覆寫（僅限 !default 變數）
+@use 'design-system' with (
+  $primary: #2ecc71   // 再次覆寫
+);</code></pre>
+</div>
+
+<h2>@use 與 @forward 的關係</h2>
+<div class="note info">
+<div class="note-icon">ℹ️</div>
+<div>
+<strong>@forward</strong>：讓你的模組<em>轉出</em>其他模組的成員（面向使用你模組的人）<br>
+<strong>@use</strong>：讓你<em>載入</em>其他模組的成員（面向你自己使用）<br><br>
+一個入口檔（<code>_index.scss</code>）通常同時用 <code>@forward</code> 給外部，再用 <code>@use</code> 在內部整合。
+</div>
+</div>
+
+<div class="ch-nav">
+  <div class="ch-btn" onclick="goTo(6)"><span class="arrow">←</span><div><span class="lbl">上一章</span><span class="ttl">@use 模組</span></div></div>
+  <div class="ch-btn next" onclick="goTo(8)"><span class="arrow">→</span><div><span class="lbl">下一章</span><span class="ttl">Mixin 混合器</span></div></div>
+</div>
+</div>
+
+<!-- CH8 -->
+<div id="ch8" class="ch">
+<div class="ch-head">
+  <div class="ch-num">第 08 章</div>
+  <div class="ch-title">Mixin 混合器</div>
+  <div class="ch-desc">定義可重用的樣式群組，支援參數、預設值、關鍵字引數與內容區塊。</div>
+</div>
+
+<h2>基本定義與使用</h2>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span></div>
+  <pre><code class="language-scss">// 定義 mixin
+@mixin flex-center($direction: row) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: $direction;
+}
+
+@mixin shadow($level: 1) {
+  $shadows: (
+    1: 0 1px 3px rgba(0,0,0,.12),
+    2: 0 4px 12px rgba(0,0,0,.15),
+    3: 0 8px 24px rgba(0,0,0,.2)
+  );
+  box-shadow: map-get($shadows, $level);
+}
+
+// 使用 mixin
+.hero {
+  @include flex-center(column);
+  @include shadow(2);
+  min-height: 400px;
+}</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">CSS 輸出</span></div>
+  <pre><code class="language-css">.hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  box-shadow: 0 4px 12px rgba(0,0,0,.15);
+  min-height: 400px;
+}</code></pre>
+</div>
+</div>
+
+<h2>關鍵字引數</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">@mixin button($bg: #3498db, $color: white, $radius: 4px, $size: md) {
+  background: $bg;
+  color: $color;
+  border-radius: $radius;
+  padding: if($size == lg, 12px 24px, 8px 16px);
+}
+
+// 可以不按順序，用名稱指定
+.btn-custom {
+  @include button($radius: 20px, $bg: #c6538c, $size: lg);
+}</code></pre>
+</div>
+
+<h2>可變引數（$args...）</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">// 接收任意數量的 transition
+@mixin transition($transitions...) {
+  transition: $transitions;
+}
+
+.element {
+  @include transition(
+    color .2s ease,
+    background .3s ease,
+    transform .1s ease
+  );
+}
+
+// 展開列表作為引數
+$t: color .2s ease, background .3s;
+.element2 {
+  @include transition($t...);
+}</code></pre>
+</div>
+
+<h2>@content 內容區塊</h2>
+<p>使用 <code>@content</code> 讓呼叫者傳入樣式區塊：</p>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span></div>
+  <pre><code class="language-scss">// RWD 斷點 mixin
+@mixin respond($bp) {
+  $breakpoints: (
+    sm: 576px, md: 768px,
+    lg: 992px, xl: 1200px
+  );
+  @media (min-width: map-get($breakpoints, $bp)) {
+    @content;
+  }
+}
+
+.container {
+  width: 100%;
+  padding: 0 16px;
+
+  @include respond(md) {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  @include respond(lg) {
+    max-width: 960px;
+  }
+}</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">CSS 輸出</span></div>
+  <pre><code class="language-css">.container {
+  width: 100%;
+  padding: 0 16px;
+}
+
+@media (min-width: 768px) {
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+}
+
+@media (min-width: 992px) {
+  .container {
+    max-width: 960px;
+  }
+}</code></pre>
+</div>
+</div>
+
+<h2>@content 傳遞引數（Dart Sass 1.15+）</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">@mixin media-hover {
+  @media (hover: hover) {
+    &:hover { @content(true); }
+    &:focus { @content(false); }
+  }
+}
+
+.button {
+  @include media-hover using ($is-hover) {
+    @if $is-hover {
+      background: darken(#3498db, 10%);
+    } @else {
+      outline: 2px solid #3498db;
+    }
+  }
+}</code></pre>
+</div>
+
+<div class="ch-nav">
+  <div class="ch-btn" onclick="goTo(7)"><span class="arrow">←</span><div><span class="lbl">上一章</span><span class="ttl">@forward 轉發</span></div></div>
+  <div class="ch-btn next" onclick="goTo(9)"><span class="arrow">→</span><div><span class="lbl">下一章</span><span class="ttl">Function 函數</span></div></div>
+</div>
+</div>
+
+<!-- CH9 -->
+<div id="ch9" class="ch">
+<div class="ch-head">
+  <div class="ch-num">第 09 章</div>
+  <div class="ch-title">Function 函數</div>
+  <div class="ch-desc">使用 @function 定義回傳值的自訂函數，與 mixin 的輸出樣式不同，函數用於計算值。</div>
+</div>
+
+<h2>自訂函數</h2>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span></div>
+  <pre><code class="language-scss">@use 'sass:math';
+
+// px 轉 rem
+@function rem($px, $base: 16) {
+  @return math.div($px, $base) * 1rem;
+}
+
+// 建立 z-index 層級管理
+$layers: (
+  base: 1,
+  overlay: 10,
+  modal: 100,
+  toast: 1000
+);
+
+@function z($layer) {
+  @if not map-has-key($layers, $layer) {
+    @error "找不到層級 `#{$layer}`，可用：#{map-keys($layers)}";
+  }
+  @return map-get($layers, $layer);
+}
+
+// 使用
+.modal {
+  font-size: rem(18);    // → 1.125rem
+  z-index: z(modal);     // → 100
+  padding: rem(24);      // → 1.5rem
+}</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">CSS 輸出</span></div>
+  <pre><code class="language-css">.modal {
+  font-size: 1.125rem;
+  z-index: 100;
+  padding: 1.5rem;
+}</code></pre>
+</div>
+</div>
+
+<h2>函數 vs Mixin</h2>
+<table>
+<tr><th>特性</th><th>@function</th><th>@mixin</th></tr>
+<tr><td>用途</td><td>計算並<strong>回傳值</strong></td><td>輸出<strong>CSS 規則</strong></td></tr>
+<tr><td>使用方式</td><td>在屬性值中呼叫</td><td>用 <code>@include</code></td></tr>
+<tr><td>@return</td><td>必須有</td><td>不使用</td></tr>
+<tr><td>@content</td><td>不支援</td><td>支援</td></tr>
+</table>
+
+<h2>遞迴函數</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">// 費氏數列（示範遞迴）
+@function fibonacci($n) {
+  @if $n <= 1 { @return $n; }
+  @return fibonacci($n - 1) + fibonacci($n - 2);
+}
+
+// 建立等比間距 scale
+@function spacing($step, $base: 4px, $ratio: 2) {
+  @if $step == 0 { @return 0; }
+  @if $step == 1 { @return $base; }
+  @return spacing($step - 1, $base, $ratio) * $ratio;
+}
+
+.element {
+  margin: spacing(3);   // 4 * 2 * 2 = 16px
+  padding: spacing(4);  // 4 * 2 * 2 * 2 = 32px
+}</code></pre>
+</div>
+
+<h2>型別檢查與錯誤處理</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">@use 'sass:meta';
+
+@function clamp-value($value, $min, $max) {
+  // 型別檢查
+  @if meta.type-of($value) != 'number' {
+    @error "clamp-value() 需要數字，收到：#{$value}";
+  }
+  @if $value < $min { @return $min; }
+  @if $value > $max { @return $max; }
+  @return $value;
+}
+
+// @warn 不中斷編譯，只印出警告
+@function safe-divide($a, $b) {
+  @if $b == 0 {
+    @warn "除數不能為 0，回傳 0";
+    @return 0;
+  }
+  @return math.div($a, $b);
+}</code></pre>
+</div>
+
+<div class="ch-nav">
+  <div class="ch-btn" onclick="goTo(8)"><span class="arrow">←</span><div><span class="lbl">上一章</span><span class="ttl">Mixin 混合器</span></div></div>
+  <div class="ch-btn next" onclick="goTo(10)"><span class="arrow">→</span><div><span class="lbl">下一章</span><span class="ttl">@extend 繼承</span></div></div>
+</div>
+</div>
+
+<!-- CH10 -->
+<div id="ch10" class="ch">
+<div class="ch-head">
+  <div class="ch-num">第 10 章</div>
+  <div class="ch-title">@extend 繼承</div>
+  <div class="ch-desc">讓選擇器共享另一個選擇器的樣式，透過合併選擇器而非複製樣式來達成。</div>
+</div>
+
+<h2>基本繼承</h2>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span></div>
+  <pre><code class="language-scss">.message {
+  padding: 12px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.success {
+  @extend .message;
+  background: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.error {
+  @extend .message;
+  background: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+.warning {
+  @extend .message;
+  background: #fff3cd;
+  color: #856404;
+}</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">CSS 輸出</span></div>
+  <pre><code class="language-css">/* 合併選擇器，不複製 */
+.message, .success, .error, .warning {
+  padding: 12px 16px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.success {
+  background: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.error {
+  background: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+.warning {
+  background: #fff3cd;
+  color: #856404;
+}</code></pre>
+</div>
+</div>
+
+<h2>搭配佔位符選擇器</h2>
+<p>推薦使用 <code>%</code> 佔位符而非具體類別，避免輸出無用的基礎類別：</p>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">// 佔位符不會輸出到 CSS
+%button-base {
+  display: inline-block;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all .2s;
+}
+
+.btn-primary {
+  @extend %button-base;
+  background: #c6538c;
+  color: white;
+}
+
+.btn-secondary {
+  @extend %button-base;
+  background: transparent;
+  border: 1px solid #c6538c;
+  color: #c6538c;
+}</code></pre>
+</div>
+
+<h2>@extend 的限制</h2>
+<div class="note danger">
+<div class="note-icon">🚫</div>
+<div>
+<strong>不能繼承複合選擇器</strong>（如 <code>.a.b</code>）或複雜選擇器（如 <code>.a .b</code>）。<br>
+<strong>不能跨越 @media 邊界</strong>繼承（在 @media 內繼承 @media 外的選擇器）。
+</div>
+</div>
+
+<h2>!optional 旗標</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">// 預設：若找不到 .message 會報錯
+.element { @extend .message; }
+
+// !optional：找不到目標時靜默忽略（不報錯）
+.element { @extend .message !optional; }</code></pre>
+</div>
+
+<h2>@extend vs @mixin 選擇指南</h2>
+<table>
+<tr><th>情境</th><th>建議</th></tr>
+<tr><td>語義相關的元素（is-a 關係）</td><td>✅ @extend</td></tr>
+<tr><td>不相關元素共用樣式</td><td>✅ @mixin</td></tr>
+<tr><td>需要傳入參數</td><td>✅ @mixin</td></tr>
+<tr><td>在 @media 內使用</td><td>✅ @mixin（@extend 有限制）</td></tr>
+<tr><td>要在多個模組間共用</td><td>✅ @mixin</td></tr>
+<tr><td>想避免重複 CSS 程式碼</td><td>✅ @extend + %placeholder</td></tr>
+</table>
+
+<div class="ch-nav">
+  <div class="ch-btn" onclick="goTo(9)"><span class="arrow">←</span><div><span class="lbl">上一章</span><span class="ttl">Function 函數</span></div></div>
+  <div class="ch-btn next" onclick="goTo(11)"><span class="arrow">→</span><div><span class="lbl">下一章</span><span class="ttl">流程控制</span></div></div>
+</div>
+</div>
+
+<!-- CH11 -->
+<div id="ch11" class="ch">
+<div class="ch-head">
+  <div class="ch-num">第 11 章</div>
+  <div class="ch-title">流程控制</div>
+  <div class="ch-desc">使用 @if、@each、@for、@while 在 mixin 和函數中動態生成樣式。</div>
+</div>
+
+<h2>@if / @else if / @else</h2>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span></div>
+  <pre><code class="language-scss">@mixin theme-colors($theme) {
+  @if $theme == dark {
+    background: #1a1a2e;
+    color: #e6edf3;
+  } @else if $theme == light {
+    background: #ffffff;
+    color: #24292f;
+  } @else if $theme == solarized {
+    background: #002b36;
+    color: #839496;
+  } @else {
+    @error "未知主題：#{$theme}";
+  }
+}
+
+.app-dark   { @include theme-colors(dark); }
+.app-light  { @include theme-colors(light); }</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">CSS 輸出</span></div>
+  <pre><code class="language-css">.app-dark {
+  background: #1a1a2e;
+  color: #e6edf3;
+}
+
+.app-light {
+  background: #ffffff;
+  color: #24292f;
+}</code></pre>
+</div>
+</div>
+
+<h2>@each — 遍歷列表</h2>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span></div>
+  <pre><code class="language-scss">$colors: (
+  primary: #c6538c,
+  success: #3fb950,
+  warning: #d29922,
+  danger:  #f85149
+);
+
+@each $name, $color in $colors {
+  .badge-#{$name} {
+    background: $color;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+  }
+  .text-#{$name} {
+    color: $color;
+  }
+}</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">CSS 輸出</span></div>
+  <pre><code class="language-css">.badge-primary { background: #c6538c; color: white; ... }
+.text-primary  { color: #c6538c; }
+.badge-success { background: #3fb950; color: white; ... }
+.text-success  { color: #3fb950; }
+.badge-warning { background: #d29922; color: white; ... }
+.text-warning  { color: #d29922; }
+.badge-danger  { background: #f85149; color: white; ... }
+.text-danger   { color: #f85149; }</code></pre>
+</div>
+</div>
+
+<h2>@each — 解構多值列表</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">$icons: (
+  mail   "📧" 1,
+  phone  "📞" 2,
+  home   "🏠" 3
+);
+
+@each $name, $icon, $order in $icons {
+  .nav-#{$name} {
+    order: $order;
+    &::before { content: $icon; }
+  }
+}</code></pre>
+</div>
+
+<h2>@for — 計數迴圈</h2>
+<div class="cmp">
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-scss">SCSS</span></div>
+  <pre><code class="language-scss">// through：包含結束值
+@for $i from 1 through 6 {
+  .col-#{$i} {
+    width: math.div(100%, 6) * $i;
+  }
+}
+
+// to：不包含結束值
+@for $i from 1 to 5 {
+  .delay-#{$i} {
+    animation-delay: $i * 0.1s;
+  }
+}</code></pre>
+</div>
+<div class="cmp-pane">
+  <div class="cmp-head"><span class="cb-lang lang-css">CSS 輸出</span></div>
+  <pre><code class="language-css">.col-1 { width: 16.6666666667%; }
+.col-2 { width: 33.3333333333%; }
+.col-3 { width: 50%; }
+.col-4 { width: 66.6666666667%; }
+.col-5 { width: 83.3333333333%; }
+.col-6 { width: 100%; }
+
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }</code></pre>
+</div>
+</div>
+
+<h2>@while — 條件迴圈</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">// 生成字體大小 scale
+$size: 12px;
+$max: 48px;
+$counter: 1;
+
+@while $size <= $max {
+  .text-#{$counter} {
+    font-size: $size;
+    line-height: $size * 1.5;
+  }
+  $size: $size + 4px;
+  $counter: $counter + 1;
+}
+// → .text-1 (12px), .text-2 (16px), ... .text-10 (48px)</code></pre>
+</div>
+
+<div class="note tip">
+<div class="note-icon">💡</div>
+<div>大多數情況下 <code>@each</code> 或 <code>@for</code> 更安全（不會無限迴圈）。<code>@while</code> 適合需要複雜終止條件的情況。</div>
+</div>
+
+<div class="ch-nav">
+  <div class="ch-btn" onclick="goTo(10)"><span class="arrow">←</span><div><span class="lbl">上一章</span><span class="ttl">@extend 繼承</span></div></div>
+  <div class="ch-btn next" onclick="goTo(12)"><span class="arrow">→</span><div><span class="lbl">下一章</span><span class="ttl">運算符</span></div></div>
+</div>
+</div>
+
+<!-- CH12 -->
+<div id="ch12" class="ch">
+<div class="ch-head">
+  <div class="ch-num">第 12 章</div>
+  <div class="ch-title">運算符</div>
+  <div class="ch-desc">SCSS 支援的數學、比較、布林與字串運算符。</div>
+</div>
+
+<h2>數學運算符</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">@use 'sass:math';
+
+$base: 16px;
+
+.element {
+  // 加減（單位需相容）
+  margin: $base + 8px;         // → 24px
+  padding: $base - 4px;        // → 12px
+
+  // 乘法
+  width: $base * 10;           // → 160px
+  font-size: 1.5 * $base;      // → 24px
+
+  // 除法：必須用 math.div()
+  line-height: math.div($base, 1px) * 1.5;  // → 24（無單位）
+  column-width: math.div(100%, 3);           // → 33.333...%
+
+  // 餘數
+  $i: 7;
+  order: $i % 3;               // → 1
+}</code></pre>
+</div>
+
+<div class="note danger">
+<div class="note-icon">🚫</div>
+<div>在 Dart Sass 中，<code>/</code> 作為除法已棄用（因為 CSS 的 <code>font: 16px/1.5</code> 也用斜線）。請一律改用 <code>math.div($a, $b)</code>。</div>
+</div>
+
+<h2>比較運算符</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">@function label-size($size) {
+  @if $size == 1 {
+    @return 12px;
+  } @else if $size >= 4 {
+    @return 20px;
+  } @else {
+    @return 16px;
+  }
+}
+
+$a: 10; $b: 20;
+// 可用：==  !=  <  >  <=  >=
+
+// 注意：== 比較型別
+// 1 == 1px 為 false（數字 vs 帶單位數字）
+// "abc" == abc 為 true（帶引號 vs 不帶引號）</code></pre>
+</div>
+
+<h2>布林運算符</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">$dark: true;
+$large: false;
+
+.element {
+  // and / or / not
+  @if $dark and not $large {
+    background: #000;
+    font-size: 14px;
+  }
+
+  @if $dark or $large {
+    padding: 24px;
+  }
+}
+
+// 在函數中用 boolean 邏輯
+@function need-contrast($bg, $threshold: 0.5) {
+  @use 'sass:color';
+  $lightness: color.channel($bg, "lightness", $space: hsl);
+  @return math.div($lightness, 100%) > $threshold;
+}</code></pre>
+</div>
+
+<h2>字串運算符</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">// + 連接字串（結果型別由左邊決定）
+"Hello" + " World"   // → "Hello World"（帶引號）
+Hello + World        // → HelloWorld（不帶引號）
+"Hello " + World     // → "Hello World"（帶引號）
+Hello + " World"     // → Hello World（不帶引號）
+
+// 插值 #{} 是連接字串的更好方式
+$name: "World";
+$greeting: "Hello, #{$name}!";  // → "Hello, World!"</code></pre>
+</div>
+
+<h2>運算符優先順序</h2>
+<table>
+<tr><th>優先級（高→低）</th><th>運算符</th></tr>
+<tr><td>1（最高）</td><td>括號 <code>( )</code></td></tr>
+<tr><td>2</td><td>一元運算：<code>not</code>、一元 <code>-</code></td></tr>
+<tr><td>3</td><td><code>*</code>、<code>%</code>（乘除）</td></tr>
+<tr><td>4</td><td><code>+</code>、<code>-</code>（加減）</td></tr>
+<tr><td>5</td><td><code>&lt;</code>、<code>&gt;</code>、<code>&lt;=</code>、<code>&gt;=</code></td></tr>
+<tr><td>6</td><td><code>==</code>、<code>!=</code></td></tr>
+<tr><td>7</td><td><code>and</code></td></tr>
+<tr><td>8（最低）</td><td><code>or</code></td></tr>
+</table>
+
+<div class="ch-nav">
+  <div class="ch-btn" onclick="goTo(11)"><span class="arrow">←</span><div><span class="lbl">上一章</span><span class="ttl">流程控制</span></div></div>
+  <div class="ch-btn next" onclick="goTo(13)"><span class="arrow">→</span><div><span class="lbl">下一章</span><span class="ttl">內建模組</span></div></div>
+</div>
+</div>
+
+<!-- CH13 -->
+<div id="ch13" class="ch">
+<div class="ch-head">
+  <div class="ch-num">第 13 章</div>
+  <div class="ch-title">內建模組</div>
+  <div class="ch-desc">Sass 提供 7 個內建模組，涵蓋顏色、數學、字串、列表、映射、選擇器與後設資料操作。</div>
+</div>
+
+<h2>sass:color — 顏色操作</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">@use 'sass:color';
+
+$base: #c6538c;
+
+.palette {
+  // color.adjust — 調整絕對值
+  --lighter: #{color.adjust($base, $lightness: 20%)};
+  --darker:  #{color.adjust($base, $lightness: -15%)};
+  --muted:   #{color.adjust($base, $saturation: -30%)};
+
+  // color.scale — 相對縮放（0% 到 100%）
+  --scaled-light: #{color.scale($base, $lightness: 50%)};
+  --scaled-dark:  #{color.scale($base, $lightness: -30%)};
+
+  // color.mix — 混合顏色
+  --mixed: #{color.mix($base, white, 70%)};  // 70% $base + 30% white
+
+  // color.invert — 反色
+  --inverted: #{color.invert($base)};
+
+  // color.change — 修改特定通道
+  --opaque: #{color.change($base, $alpha: 0.5)};
+}
+
+// 取得顏色通道（Dart Sass 1.79+）
+$light: color.channel($base, "lightness", $space: hsl);  // → 54%</code></pre>
+</div>
+
+<h2>sass:math — 數學運算</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">@use 'sass:math';
+
+// 常數
+$pi: math.$pi;         // → 3.1415926536
+$e:  math.$e;          // → 2.7182818285
+
+// 除法（取代 / 運算符）
+$width: math.div(100%, 3);     // → 33.333...%
+$half: math.div(1rem, 2);      // → 0.5rem
+
+// 四捨五入
+math.round(4.7)   // → 5
+math.ceil(4.1)    // → 5
+math.floor(4.9)   // → 4
+math.abs(-10px)   // → 10px
+
+// 次方與根號
+math.pow(2, 8)    // → 256
+math.sqrt(144)    // → 12
+
+// 最大最小
+math.max(10px, 20px, 5px)  // → 20px
+math.min(10px, 20px, 5px)  // → 5px
+
+// 單位操作
+math.unit(16px)             // → "px"
+math.is-unitless(16)        // → true
+math.compatible(1px, 1em)   // → false</code></pre>
+</div>
+
+<h2>sass:map — 映射操作</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">@use 'sass:map';
+
+$theme: (
+  primary:   #c6538c,
+  secondary: #3498db,
+  bg:        #0d1117,
+  text:      #e6edf3
+);
+
+// 取得值
+$p: map.get($theme, primary);         // → #c6538c
+
+// 合併（後者覆蓋前者）
+$extended: map.merge($theme, (accent: #f1c40f));
+
+// 設定/更新
+$updated: map.set($theme, primary, #e879a0);
+
+// 刪除
+$removed: map.remove($theme, bg, text);
+
+// 取得所有鍵/值
+$keys: map.keys($theme);     // → (primary, secondary, bg, text)
+$vals: map.values($theme);   // → (#c6538c, #3498db, ...)
+
+// 是否包含
+map.has-key($theme, primary)  // → true
+
+// 嵌套 map 操作
+$nested: (colors: (primary: #c6538c));
+map.get($nested, colors, primary)  // → #c6538c (Dart 1.27+)</code></pre>
+</div>
+
+<h2>sass:list — 列表操作</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">@use 'sass:list';
+
+$fonts: "Arial", "Helvetica", sans-serif;
+
+list.length($fonts)         // → 3
+list.nth($fonts, 1)         // → "Arial"（從 1 開始）
+list.nth($fonts, -1)        // → sans-serif（從末尾算）
+
+list.append($fonts, "Verdana")           // 加到末尾
+list.join($fonts, ("Georgia",), $separator: comma)
+list.index($fonts, "Helvetica")          // → 2
+
+// 更改分隔符
+list.separator($fonts)      // → comma</code></pre>
+</div>
+
+<h2>sass:string — 字串操作</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">@use 'sass:string';
+
+$s: "Hello, SCSS!";
+
+string.length($s)                    // → 13
+string.to-upper-case($s)             // → "HELLO, SCSS!"
+string.to-lower-case($s)             // → "hello, scss!"
+string.index($s, "SCSS")             // → 8（找不到回傳 null）
+string.slice($s, 8, 11)              // → "SCSS"
+string.insert($s, " World", 6)       // → "Hello World, SCSS!"
+string.unique-id()                   // → 隨機唯一識別符
+string.unquote("'Arial'")            // → Arial
+string.quote(Arial)                  // → "Arial"</code></pre>
+</div>
+
+<h2>sass:meta — 後設資料</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">@use 'sass:meta';
+
+// 型別檢查
+meta.type-of(42px)          // → "number"
+meta.type-of("hello")       // → "string"
+meta.type-of(#red)          // → "color"
+meta.type-of(true)          // → "bool"
+meta.type-of((a: 1))        // → "map"
+meta.type-of((1, 2, 3))     // → "list"
+
+// 變數存在判斷
+$color: red;
+meta.variable-exists(color)          // → true
+meta.global-variable-exists(color)   // → true
+
+// 函數/mixin 是否存在
+meta.function-exists(rgba)           // → true
+meta.mixin-exists(flex-center)       // → 視是否定義
+
+// 動態載入 CSS
+@include meta.load-css('colors', $with: (primary: #c6538c));
+
+// 取得詳細資訊
+meta.inspect(rgba(0,0,0,.5))  // → "rgba(0, 0, 0, 0.5)"（字串形式）</code></pre>
+</div>
+
+<div class="ch-nav">
+  <div class="ch-btn" onclick="goTo(12)"><span class="arrow">←</span><div><span class="lbl">上一章</span><span class="ttl">運算符</span></div></div>
+  <div class="ch-btn next" onclick="goTo(14)"><span class="arrow">→</span><div><span class="lbl">下一章</span><span class="ttl">最佳實踐</span></div></div>
+</div>
+</div>
+
+<!-- CH14 -->
+<div id="ch14" class="ch">
+<div class="ch-head">
+  <div class="ch-num">第 14 章</div>
+  <div class="ch-title">最佳實踐</div>
+  <div class="ch-desc">SCSS 專案的檔案組織、命名規範、效能建議與從 @import 遷移至 @use 的指南。</div>
+</div>
+
+<h2>7-1 目錄結構模式</h2>
+<p>7 個資料夾 + 1 個入口檔案，是業界廣泛採用的 SCSS 組織方式：</p>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-sh">目錄結構</span></div>
+<pre><code class="language-bash">scss/
+├── abstracts/        # 抽象工具（無 CSS 輸出）
+│   ├── _variables.scss
+│   ├── _functions.scss
+│   ├── _mixins.scss
+│   └── _index.scss   # 轉發所有抽象成員
+│
+├── base/             # 基礎樣式
+│   ├── _reset.scss
+│   ├── _typography.scss
+│   └── _index.scss
+│
+├── components/       # 元件
+│   ├── _button.scss
+│   ├── _card.scss
+│   ├── _modal.scss
+│   └── _index.scss
+│
+├── layout/           # 版面配置
+│   ├── _header.scss
+│   ├── _footer.scss
+│   ├── _grid.scss
+│   └── _index.scss
+│
+├── pages/            # 頁面專屬樣式
+│   ├── _home.scss
+│   └── _about.scss
+│
+├── themes/           # 主題（深色/淺色）
+│   ├── _dark.scss
+│   └── _light.scss
+│
+├── vendors/          # 第三方樣式覆寫
+│   └── _bootstrap.scss
+│
+└── main.scss         # 入口：只用 @use 載入各 _index.scss</code></pre>
+</div>
+
+<h2>入口檔案寫法</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS — main.scss</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">// main.scss — 入口檔，不寫任何樣式，只負責載入
+
+@use 'abstracts';   // 自動找 abstracts/_index.scss
+@use 'vendors';
+@use 'base';
+@use 'layout';
+@use 'components';
+@use 'pages';
+@use 'themes';</code></pre>
+</div>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS — abstracts/_index.scss</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">// 轉發所有抽象成員（使用者用 @use 'abstracts' 即可存取全部）
+@forward 'variables';
+@forward 'functions';
+@forward 'mixins';</code></pre>
+</div>
+
+<h2>命名規範</h2>
+<table>
+<tr><th>對象</th><th>規範</th><th>範例</th></tr>
+<tr><td>變數</td><td>kebab-case</td><td><code>$primary-color</code>、<code>$font-size-base</code></td></tr>
+<tr><td>Mixin</td><td>kebab-case</td><td><code>@mixin flex-center</code>、<code>@mixin respond</code></td></tr>
+<tr><td>Function</td><td>kebab-case</td><td><code>@function rem()</code>、<code>@function z()</code></td></tr>
+<tr><td>佔位符</td><td>kebab-case</td><td><code>%button-base</code>、<code>%sr-only</code></td></tr>
+<tr><td>私有成員</td><td>以 <code>-</code> 或 <code>_</code> 開頭</td><td><code>$-base</code>、<code>$_internal</code></td></tr>
+<tr><td>部分檔案</td><td>以 <code>_</code> 開頭</td><td><code>_variables.scss</code></td></tr>
+</table>
+
+<h2>設計令牌（Design Tokens）</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS — _variables.scss</span><button class="copy-btn" onclick="cp(this)">複製</button></div>
+<pre><code class="language-scss">// ===== 顏色 =====
+$color-primary:   #c6538c !default;
+$color-secondary: #3498db !default;
+$color-success:   #27ae60 !default;
+$color-warning:   #f39c12 !default;
+$color-danger:    #e74c3c !default;
+$color-bg:        #ffffff !default;
+$color-text:      #24292f !default;
+
+// ===== 字體 =====
+$font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui !default;
+$font-family-mono: 'Cascadia Code', 'Fira Code', monospace !default;
+$font-size-base:   16px !default;
+$line-height-base: 1.6 !default;
+
+// ===== 間距 =====
+$spacing-unit: 8px !default;
+@function sp($n) { @return $spacing-unit * $n; }
+// sp(1)=8px, sp(2)=16px, sp(3)=24px...
+
+// ===== 斷點 =====
+$breakpoints: (
+  sm: 576px, md: 768px, lg: 992px, xl: 1200px, xxl: 1400px
+) !default;
+
+// ===== 其他 =====
+$border-radius:   4px  !default;
+$transition-speed: .2s !default;
+$shadow-sm: 0 1px 3px rgba(0,0,0,.12) !default;
+$shadow-md: 0 4px 12px rgba(0,0,0,.15) !default;</code></pre>
+</div>
+
+<h2>從 @import 遷移至 @use</h2>
+<div class="cb">
+<div class="cb-head"><span class="cb-lang lang-scss">SCSS — 遷移對照</span></div>
+<pre><code class="language-scss">// ❌ 舊寫法（@import，已在 Dart Sass 3 移除）
+@import 'variables';
+@import 'mixins';
+// 直接用無前綴
+.element {
+  color: $primary;
+  @include flex-center;
+}
+
+// ✅ 新寫法（@use）
+@use 'variables' as v;
+@use 'mixins' as m;
+// 用命名空間存取
+.element {
+  color: v.$primary;
+  @include m.flex-center;
+}
+
+// 或透過 _index.scss 匯出後整合
+@use 'abstracts';
+.element {
+  color: abstracts.$primary;
+  @include abstracts.flex-center;
+}</code></pre>
+</div>
+
+<h2>效能建議</h2>
+<ul>
+<li>使用 <code>@use</code> 而非 <code>@import</code>：每個模組只載入一次，避免重複輸出</li>
+<li>在 Mixin 中優先用 <code>@extend %placeholder</code> 而非輸出重複 CSS</li>
+<li>避免過深巢狀（超過 3 層），減少選擇器特異性問題</li>
+<li>在生產環境使用 <code>--style=compressed</code> 壓縮輸出</li>
+<li>使用 <code>--source-map</code> 在開發時產生 source map</li>
+<li>用 <code>sass:math</code> 的 <code>math.div</code> 取代 <code>/</code> 避免棄用警告</li>
+</ul>
+
+<div class="note tip">
+<div class="note-icon">🎉</div>
+<div><strong>恭喜完成所有章節！</strong>你現在已經掌握 Sass/SCSS 的所有核心功能。建議實際動手建立一個小專案，將這些知識應用到真實的設計系統中。可以參考 <a href="https://sass-lang.com/documentation/" style="color:var(--accent2)">sass-lang.com/documentation</a> 查閱最新官方文件。</div>
+</div>
+
+<div class="ch-nav">
+  <div class="ch-btn" onclick="goTo(13)"><span class="arrow">←</span><div><span class="lbl">上一章</span><span class="ttl">內建模組</span></div></div>
+  <div class="ch-btn" onclick="goTo(1)" style="margin-left:auto"><span class="arrow">↺</span><div><span class="lbl">重新開始</span><span class="ttl">回到第 1 章</span></div></div>
+</div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /main -->
+
+<script src="app.js"></script>
+</body>
+</html>
